@@ -57,11 +57,21 @@ And since it is open source, you can fix it yourself, mod it, or add your own sc
   <img src="docs/media/displays-light.png" width="49%" alt="Light theme"> <img src="docs/media/displays-win10.png" width="49%" alt="Windows 10 look">
 </p>
 
+## What's new in 2.0.0
+
+DeskKeeper has been rewritten from scratch in Rust: the window, the tray, the keeper, all 26 scenes and all six helpers.
+
+- **The download shrinks from 77 MB to under 7 MB.** Still a single portable file, still nothing to install.
+- **The background takes a few megabytes.** The window is its own process now: close it and only the tray and the keeper stay in memory.
+- **Your layouts stay.** Saved arrangements, snapshots and settings from 1.x are picked up as they are.
+- The displays view, tiles and switches are drawn by the graphics card, so DeskKeeper needs OpenGL 2 or newer.
+- The renderers for videos and single frames (`--showcase`, `--promo`, `--reel`, `--shorts`, `--story`, `--szene`, `--vorschau`) are not part of 2.0. They live on in the [v1.7.1 sources](../../tree/v1.7.1).
+
 ## What's new in 1.7.1
 
 - The Bengal cat and the German Shepherd now walk in from the side of the screen instead of popping up on it, and every animal leaves the same way.
 - The German Shepherd handles scattered desktops: it herds and buries each group of icons on its own (corners, edges, middle) until nothing is left, and no icon slides off the screen while it herds.
-- **New promo video.** A cursor clicks through the real app in real time: pick a scene, hit Start, the window minimizes and the scene plays on the desktop, from cruise missiles to the pets, then the helpers bring everything back. Original synthesized music at 120 BPM, every cut on the beat. `DeskKeeper.exe --showcase <folder>` renders it (demo mode, public edition), `src/tools/promo_audio.py` and `src/tools/promo_music.py` make the soundtrack.
+- **New promo video.** A cursor clicks through the real app in real time: pick a scene, hit Start, the window minimizes and the scene plays on the desktop, from cruise missiles to the pets, then the helpers bring everything back. Original synthesized music at 120 BPM, every cut on the beat. `DeskKeeper.exe --showcase <folder>` renders it (demo mode, public edition), `promo_audio.py` and `promo_music.py` make the soundtrack.
 
 ## What's new in 1.7.0
 
@@ -120,7 +130,7 @@ Five new scenes, seventeen at the time:
 
 ## What's new in 1.3.2
 
-- **New promo video with sound.** It shows all twelve scenes and all six helpers. Every sound is synthesized from the same timeline as the picture: engines, rotors, impacts, gun bursts and a music bed, mastered to −14 LUFS. `DeskKeeper.exe --promo <folder>` renders it (demo mode), and `src/tools/promo_audio.py` makes the soundtrack.
+- **New promo video with sound.** It shows all twelve scenes and all six helpers. Every sound is synthesized from the same timeline as the picture: engines, rotors, impacts, gun bursts and a music bed, mastered to −14 LUFS. `DeskKeeper.exe --promo <folder>` renders it (demo mode), and `promo_audio.py` makes the soundtrack.
 - **Vertical short** for TikTok, Instagram Reels and YouTube Shorts: 1080×1920, about 30 s, rendered on a portrait desktop (`--reel <folder>`). The hook is readable on the first frame, text stays inside the safe zone, and the end loops back to the start.
 - New section **Made with your feedback**: more scenes are coming, bugs and complaints get fixed, and since it is open source you can mod it or add your own.
 
@@ -261,7 +271,7 @@ Got an idea for a weapon or a pet? [Open an issue](../../issues) – the sillier
 
 ## Download & install
 
-1. Grab `DeskKeeper.exe` from [Releases](../../releases). It is a single portable file; no installer, no .NET needed.
+1. Grab `DeskKeeper.exe` from [Releases](../../releases). It is a single portable file of less than 7 MB; no installer, no .NET needed.
 2. Run it. It appears in the tray.
 3. Arrange your icons once per display setup. DeskKeeper remembers the rest.
 
@@ -272,10 +282,12 @@ Windows 10 and 11, x64. "Auto arrange icons" must be off for positions to be res
 ## Build from source
 
 ```bash
-dotnet build src/DeskKeeper.csproj -c Release
+cargo build --release
 ```
 
-Requires the .NET 10 SDK. `DeskKeeper.exe --check <folder>` runs the built-in test suite (keeper logic, per-display placement, scenes) and writes `pruefung.json`.
+Requires a current stable [Rust](https://rustup.rs). The program ends up in `target/release/DeskKeeper.exe`. `cargo test --workspace` runs the tests (keeper logic, per-display placement, scenes), `DeskKeeper.exe --pictures <folder>` renders the screenshots on this page with made-up icons, and `python tools/stamp.py <exe> assets/deskkeeper.ico <version>` adds the icon and version.
+
+The scenes live in their own crate, [`scenes`](scenes), everything else is in [`src`](src).
 
 ## How it works (for the curious)
 
@@ -293,12 +305,12 @@ MIT, see [LICENSE](LICENSE). The Tu-160M outline is adapted from a CC BY-SA 3.0 
 
 ## Deutsch
 
-**DeskKeeper merkt sich deine Desktopsymbole – pro Bildschirmanordnung.** Monitor ab, Monitor an, Notebook zugeklappt, Hauptbildschirm gewechselt: Windows mischt die Symbole durch, DeskKeeper stellt sie zurück. Jedes Symbol kommt auf den Bildschirm, auf dem es zuletzt lag. Mit Schnappschüssen, automatischem Speichern beim Herunterfahren, Benutzerwechsel und Beenden, Ordnen nach Kategorien, festem Raster, Werkzeugen wie bei DesktopOK und einer Ansicht, in der du siehst, wo jedes Symbol liegt. Sieht unter Windows 10 und 11 jeweils wie das System aus. Wer möchte, lässt die Symbole vom kleinen Roboterarm DUM-E zurücktragen – nachdem man sie zur Entspannung kurz in die Luft gesprengt hat.
+**DeskKeeper merkt sich deine Desktopsymbole – pro Bildschirmanordnung.** Monitor ab, Monitor an, Notebook zugeklappt, Hauptbildschirm gewechselt: Windows mischt die Symbole durch, DeskKeeper stellt sie zurück. Jedes Symbol kommt auf den Bildschirm, auf dem es zuletzt lag. Mit Schnappschüssen, automatischem Speichern beim Herunterfahren, Benutzerwechsel und Beenden, Ordnen nach Kategorien, festem Raster, Werkzeugen wie bei DesktopOK und einer Ansicht, in der du siehst, wo jedes Symbol liegt. Seit Version 2.0 komplett in Rust geschrieben: eine einzige Datei mit weniger als 7 MB, im Hintergrund nur wenige Megabyte. Sieht unter Windows 10 und 11 jeweils wie das System aus. Wer möchte, lässt die Symbole vom kleinen Roboterarm DUM-E zurücktragen – nachdem man sie zur Entspannung kurz in die Luft gesprengt hat.
 
 **Geplant:** weitere Zerstörungsarten, militärisch wie Naturkatastrophen, und weitere Helfer. Kommt Schritt für Schritt dazu. DeskKeeper lebt von Rückmeldungen: Fehler und Beschwerden als [Issue](../../issues) melden, sie werden behoben. Und weil es Open Source ist, kann jeder es selbst reparieren, verändern oder eigene Szenen und Helfer hinzufügen.
 
 ## Русский
 
-**DeskKeeper запоминает расположение значков для каждой конфигурации экранов.** Отключили монитор, подключили обратно, закрыли ноутбук, сменили основной экран — Windows перемешивает значки, DeskKeeper возвращает их на место, каждый на тот экран, где он был. Снимки, автосохранение при выключении, смене пользователя и выходе, раскладка по категориям, фиксированная сетка, инструменты как в DesktopOK и вид, где видно, где лежит каждый значок. Выглядит как родное приложение в Windows 10 и 11. А по желанию значки обратно отнесёт маленький робот Дубина — после того как вы их для настроения взорвёте.
+**DeskKeeper запоминает расположение значков для каждой конфигурации экранов.** Отключили монитор, подключили обратно, закрыли ноутбук, сменили основной экран — Windows перемешивает значки, DeskKeeper возвращает их на место, каждый на тот экран, где он был. Снимки, автосохранение при выключении, смене пользователя и выходе, раскладка по категориям, фиксированная сетка, инструменты как в DesktopOK и вид, где видно, где лежит каждый значок. С версии 2.0 программа полностью переписана на Rust: один файл меньше 7 МБ, в фоне всего несколько мегабайт памяти. Выглядит как родное приложение в Windows 10 и 11. А по желанию значки обратно отнесёт маленький робот Дубина — после того как вы их для настроения взорвёте.
 
 **В планах:** новые виды разрушения — военные и стихийные бедствия — и новые помощники. Будет добавляться шаг за шагом. DeskKeeper живёт обратной связью: сообщайте об ошибках и жалобах через [Issues](../../issues), их исправят. А поскольку проект открытый, каждый может сам исправить его, изменить или добавить свои сцены и помощников.
